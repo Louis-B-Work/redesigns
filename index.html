@@ -69,11 +69,12 @@
 <div class="wrap">
   <header>
     <h1>Car Finance 247 redesigns</h1>
-    <p class="intro">Design prototypes and A/B tests in one place. Select a card to open it.</p>
+    <p class="intro">Design prototypes, A/B tests and external sites in one place. Select a card to open it.</p>
     <div class="toolbar">
       <div class="tabs" role="tablist" aria-label="Design type">
         <button class="tab" role="tab" id="tab-prototypes" aria-controls="panel-prototypes" aria-selected="true">Prototypes <span class="count" id="count-prototypes"></span></button>
         <button class="tab" role="tab" id="tab-abtests" aria-controls="panel-abtests" aria-selected="false" tabindex="-1">A/B tests <span class="count" id="count-abtests"></span></button>
+        <button class="tab" role="tab" id="tab-external" aria-controls="panel-external" aria-selected="false" tabindex="-1">External <span class="count" id="count-external"></span></button>
       </div>
       <label class="search">
         <span class="sr-only">Search designs</span>
@@ -97,8 +98,12 @@
       <div class="grid" id="abgrid"></div>
       <p class="empty" id="empty-abtests" hidden></p>
     </section>
+    <section id="panel-external" role="tabpanel" aria-labelledby="tab-external" hidden>
+      <div class="grid" id="extgrid"></div>
+      <p class="empty" id="empty-external" hidden></p>
+    </section>
   </main>
-  <footer>Add designs to the DESIGNS and AB_TESTS lists at the bottom of this file. Each has an added date; designs are grouped by the month they were added, newest first.</footer>
+  <footer>Add designs to the DESIGNS, AB_TESTS and EXTERNAL lists at the bottom of this file. Each has an added date; designs are grouped by the month they were added, newest first.</footer>
 </div>
 
 <script>
@@ -166,6 +171,22 @@ const AB_TESTS = [
     url: "https://louis-b-work.github.io/apply/date-of-birth/redesign.html", size: [1280, 800] }
 ];
 
+// Other sites, kept here for reference.
+const EXTERNAL = [
+  { title: "SuperBike Factory",
+    description: "A motorbike finance broker site: compare options from a panel of lenders to find finance that fits your budget and circumstances.",
+    added: "2026-12-10T11:32",
+    url: "https://louis-b-work.github.io/superbikefactory/", size: [1280, 800] },
+  { title: "Creditplus",
+    description: "A car finance broker site: compare Hire Purchase and PCP, try the calculator and get a quote in minutes with no obligation.",
+    added: "2026-12-10T11:31",
+    url: "https://louis-b-work.github.io/creditplus/", size: [1280, 800] },
+  { title: "Float",
+    description: "A commercial finance broker for UK businesses: business loans, working capital and asset finance, with one conversation and a focused lender search.",
+    added: "2026-12-10T11:30",
+    url: "https://www.float.co.uk/", size: [1280, 800] }
+];
+
 // The prototypes open a welcome dialog on load. Inside a preview window it would cover the page, so it is hidden with CSS
 // (nothing is clicked, so no saved choices change). All the pages are on the same origin, which is what allows this.
 const CALM_CSS = [
@@ -230,7 +251,8 @@ function makeCard(d) {
 const newestFirst = (a, b) => b.added.localeCompare(a.added); // stable, so equal dates keep their list order
 const lists = {
   prototypes: { data: DESIGNS, grid: document.getElementById("grid") },
-  abtests: { data: AB_TESTS, grid: document.getElementById("abgrid") }
+  abtests: { data: AB_TESTS, grid: document.getElementById("abgrid") },
+  external: { data: EXTERNAL, grid: document.getElementById("extgrid") }
 };
 Object.keys(lists).forEach((key) => {
   const list = lists[key];
@@ -292,8 +314,8 @@ q.addEventListener("keydown", (e) => { if (e.key === "Escape" && q.value) { q.va
 applyFilter();
 
 // Tabs: Prototypes (default) and A/B tests, kept in the URL hash so a tab can be linked to.
-const TABS = ["prototypes", "abtests"];
-const panels = { prototypes: document.getElementById("panel-prototypes"), abtests: document.getElementById("panel-abtests") };
+const TABS = ["prototypes", "abtests", "external"];
+const panels = { prototypes: document.getElementById("panel-prototypes"), abtests: document.getElementById("panel-abtests"), external: document.getElementById("panel-external") };
 function showTab(name) {
   TABS.forEach((t) => {
     const tab = document.getElementById("tab-" + t);
