@@ -36,6 +36,9 @@
   [hidden] { display: none !important; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 20px; padding: 20px 0 48px; }
+  .month { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; margin: 12px 0 -4px; padding-bottom: 8px; font-size: 1.125rem; line-height: 1.3; border-bottom: 1px solid rgba(105, 5, 242, .18); }
+  .month:first-child { margin-top: 0; }
+  .month span { font-size: .8125rem; font-weight: 400; color: rgba(22, 1, 50, .6); }
   .empty { margin: 0; padding: 32px 0 56px; color: rgba(22, 1, 50, .65); }
 
   .card { display: grid; grid-template-rows: auto 1fr; gap: 10px; padding: 10px 10px 14px; color: inherit; text-decoration: none;
@@ -95,7 +98,7 @@
       <p class="empty" id="empty-abtests" hidden></p>
     </section>
   </main>
-  <footer>Add designs to the DESIGNS and AB_TESTS lists at the bottom of this file. Each has an added date, and the newest are shown first.</footer>
+  <footer>Add designs to the DESIGNS and AB_TESTS lists at the bottom of this file. Each has an added date; designs are grouped by the month they were added, newest first.</footer>
 </div>
 
 <script>
@@ -232,7 +235,27 @@ const lists = {
 Object.keys(lists).forEach((key) => {
   const list = lists[key];
   list.data.sort(newestFirst);
-  list.cards = list.data.map((d) => { const c = makeCard(d); list.grid.appendChild(c); return c; });
+  // Group by the month each design was added: a heading, then that month's cards, newest month first.
+  list.cards = [];
+  list.months = [];
+  let month = null;
+  list.data.forEach((d) => {
+    const key = d.added.slice(0, 7);
+    if (!month || month.key !== key) {
+      const [y, m] = key.split("-").map(Number);
+      const head = document.createElement("h2");
+      head.className = "month";
+      head.innerHTML = "<span class='n'></span>";
+      head.prepend(new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" }));
+      list.grid.appendChild(head);
+      month = { key, head, cards: [] };
+      list.months.push(month);
+    }
+    const c = makeCard(d);
+    list.grid.appendChild(c);
+    month.cards.push(c);
+    list.cards.push(c);
+  });
   list.count = document.getElementById("count-" + key);
   list.empty = document.getElementById("empty-" + key);
 });
@@ -252,6 +275,11 @@ function applyFilter() {
       const match = !term || c.dataset.search.includes(term);
       c.hidden = !match;
       if (match) shown++;
+    });
+    list.months.forEach((m) => {
+      const n = m.cards.filter((c) => !c.hidden).length;
+      m.head.hidden = n === 0;
+      m.head.querySelector(".n").textContent = n + (n === 1 ? " design" : " designs");
     });
     list.count.textContent = shown;
     list.empty.hidden = shown > 0;
